@@ -82,6 +82,15 @@
   unicode-bidi: isolate;
 }
 
+.page #quartz-body .search {
+  .search-bar,
+  .result-card,
+  .preview-container {
+    direction: rtl;
+    text-align: start;
+  }
+}
+
 .page #quartz-body {
   min-inline-size: 0;
 

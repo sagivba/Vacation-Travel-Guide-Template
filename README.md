@@ -1,5 +1,9 @@
 # Vacation Travel Guide Template
 
+**לפני הקמת אתר חדש:** קראו ואשרו את [מדריך התהליך V2](workflow/00_START_HERE.html). מסמכי השלבים והפרומפטים הממוספרים נמצאים בתיקיית `workflow/`.
+
+פרטי טיול אישיים נשמרים מקומית בלבד ב־`.travel-private/`, מחוץ ל־Git ולנתיבי הפרסום. `90-Reference/Trip-Facts.md` מיועד למידע ציבורי בלבד.
+
 טמפלייט GitHub/Obsidian/Quartz לבניית מאגר ידע ואתר חופשה בעברית. הוא נגזר מארכיטקטורת Travel Knowledge Vault שנבחנה בפרויקט טיול אמיתי, אך אינו מכיל תוכן יעד, תמונות טיול, Analytics ID, נתיבי Pages או artifacts היסטוריים מהפרויקט המקורי.
 
 למיפוי מלא של החלטות keep/adapt/exclude ראו `TEMPLATE-MANIFEST.md`.
@@ -61,7 +65,7 @@
 דרישות:
 
 - Git
-- Node.js 20+
+- Node.js 24+
 - npm 9.3.1+
 
 Linux / WSL / macOS:
