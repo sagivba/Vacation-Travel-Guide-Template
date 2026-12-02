@@ -85,6 +85,8 @@ class PublishedCompletenessTests(unittest.TestCase):
 
     def test_quartz_five_legacy_redirect_keeps_completeness_check(self):
         canonical = self.out / '01-destination/test-place.html'
+        if canonical.exists():
+            self.skipTest('Case-only redirects require a case-sensitive filesystem')
         canonical.parent.mkdir()
         (self.out / '01-Destination/Test-Place.html').replace(canonical)
         self.write_case_redirect('../01-destination/test-place')
@@ -101,6 +103,8 @@ class PublishedCompletenessTests(unittest.TestCase):
 
     def test_quartz_five_case_collision_requires_a_valid_redirect(self):
         canonical = self.out / '01-destination/test-place.html'
+        if canonical.exists():
+            self.skipTest('Case-only redirects require a case-sensitive filesystem')
         canonical.parent.mkdir()
         shutil.copyfile(self.out / '01-Destination/Test-Place.html', canonical)
         with self.assertRaisesRegex(Invalid, 'case collision'):

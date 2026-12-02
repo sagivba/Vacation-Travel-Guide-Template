@@ -67,6 +67,7 @@
 - Git
 - Node.js 24 LTS (גרסת CI ובדיקות ב־`.node-version`)
 - npm 10.9.2+ (מומלץ ה־npm המצורף לגרסת Node שב־`.node-version`)
+- Python 3.12 עם `python -m pip install -r workflow/requirements-workflow.txt`
 
 Linux / WSL / macOS:
 
@@ -96,13 +97,14 @@ bash scripts/serve-site.sh
 
 ## 5. פרסום ב־GitHub Pages
 
-ה־workflow נמצא ב־`.github/workflows/deploy-quartz.yml`.
+ה־workflow `quality-gates.yml` מריץ בדיקות Python, ולידציה של ה־Vault ו־Build נקי ב־Linux וב־Windows בכל PR. הוא בודק גם קישורים בתוצר ואת החרגת הטיוטות והתוכן הפרטי. הבדיקות זמינות גם כאשר GitHub Pages כבוי.
 
-ב־GitHub הגדירו פעם אחת:
+כדי להפעיל פרסום מ־`main`:
 
-`Settings -> Pages -> Build and deployment -> Source -> GitHub Actions`
+1. בחרו `GitHub Actions` תחת `Settings → Pages → Build and deployment → Source`.
+2. הגדירו את משתנה המאגר `DEPLOY_PAGES` לערך `true` תחת `Settings → Secrets and variables → Actions → Variables`.
 
-Push ל־`main` או `Run workflow` יבנו את האתר ויפרסמו אותו. ה־workflow מחשב אוטומטית `owner.github.io/repository-name`, לכן בדרך כלל אין צורך לערוך `baseUrl` לצורך GitHub Pages.
+Push ל־`main` והרצה ידנית מ־`main` מפעילים את `deploy-quartz.yml`. הפרסום מותנה בהצלחה של שני ה־runners ומשתמש בתוצר שנבדק ב־Linux. ה־workflow מחשב את כתובת ברירת המחדל `owner.github.io/repository-name` או `owner.github.io` למאגר אתר המשתמש.
 
 ## 6. מבנה התוכן
 

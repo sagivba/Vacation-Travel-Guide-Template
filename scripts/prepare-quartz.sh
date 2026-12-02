@@ -35,14 +35,7 @@ fi
 cp -R "$ROOT/quartz-overrides/." "$RUNTIME/"
 cp "$ROOT/site.config.json" "$RUNTIME/site.config.json"
 
-rm -rf "$RUNTIME/content"
-mkdir -p "$RUNTIME/content"
-while IFS= read -r rel || [[ -n "$rel" ]]; do
-  [[ -z "$rel" ]] && continue
-  [[ -e "$ROOT/$rel" ]] || { echo "Missing content path: $rel" >&2; exit 1; }
-  cp -a "$ROOT/$rel" "$RUNTIME/content/$rel"
-done < "$ROOT/scripts/content-paths.txt"
-cp "$ROOT/00-Index/Home.md" "$RUNTIME/content/index.md"
+python3 "$ROOT/scripts/stage-quartz-content.py"
 
 if [[ ! -d "$RUNTIME/node_modules" ]]; then
   (cd "$RUNTIME" && npm ci)

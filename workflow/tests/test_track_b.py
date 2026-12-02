@@ -611,9 +611,11 @@ Inline `[[Missing]]` example.
 
     def test_ac5_case_collision_and_malformed_yaml_rejected(self):
         self.put('90-Reference/Name.md', '# שם')
-        self.put('90-Reference/name.md', '# שם נוסף')
-        self.assertIn('case collision', self.run_cli('audit-links')[2])
-        (self.root / '90-Reference/name.md').unlink()
+        alternate = self.root / '90-Reference/name.md'
+        if not alternate.exists():
+            self.put('90-Reference/name.md', '# שם נוסף')
+            self.assertIn('case collision', self.run_cli('audit-links')[2])
+            alternate.unlink()
         self.put('90-Reference/Name.md', '---\ndraft: false\ndraft: true\n---\n')
         self.assertIn('duplicate YAML key', self.run_cli('audit-links')[2])
 
@@ -701,9 +703,11 @@ class BuildTests(VaultTest):
     def test_ac6_unsafe_output_paths_and_case_collision(self):
         self.assertEqual(self.run_cli('check-build', '--output', '../public',
                          '--draft-canary', DRAFT, '--private-canary', PRIVATE)[0], 2)
-        (self.out / 'INDEX.HTML').write_text('<html></html>')
-        self.assertIn('case collision', self.check()[2])
-        (self.out / 'INDEX.HTML').unlink()
+        alternate = self.out / 'INDEX.HTML'
+        if not alternate.exists():
+            alternate.write_text('<html></html>')
+            self.assertIn('case collision', self.check()[2])
+            alternate.unlink()
         (self.out / 'links.html').symlink_to(self.root / 'catalog.json')
         self.assertIn('symlink rejected', self.check()[2])
 
