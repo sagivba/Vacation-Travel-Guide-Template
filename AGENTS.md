@@ -1,5 +1,13 @@
 # AI / Codex Working Instructions
 
+## Mandatory V2 workflow gate
+
+- Before creating a new site or starting research, read `workflow/00_START_HERE.md`, present the visual guide to the user, obtain explicit approval and record it. Do not infer approval.
+- Follow `workflow/00-08_WORKFLOW.md`, numbered stage contracts, approved policies and schemas. The catalog is the tracking source of truth; the Markdown vault is the content source of truth.
+- Keep `workflow/`, `content-planning/` and `.travel-private/` outside the Quartz content allowlist. In a public repository, even non-published tracked files are public. Never commit personal trip data; use ignored local `.travel-private/` only.
+- Preserve the existing design, Quartz pin, source/image policies and content paths. Do not upgrade existing sites automatically.
+- Publish only eligible units after the applicable Q gates; R3 with independent Q4/Q5 and no material blocker is sufficient for a regular route. No Git writes or deployment without explicit authorization.
+
 ## Purpose
 
 This repository is a reusable Hebrew travel knowledge vault. It serves first as an Obsidian vault, second as the content source for a Quartz site, and third as a GitHub repository published with GitHub Pages.
