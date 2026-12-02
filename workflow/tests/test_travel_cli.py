@@ -103,9 +103,9 @@ class FileTests(unittest.TestCase):
         with patch.object(cli,'atomic_write',side_effect=fail): self.assertRaises(OSError,self.stubs)
         self.assertFalse(self.page.exists()); self.assertEqual(original,self.cp.read_bytes())
     def test_recover_interrupted_stub(self):
-        e=fixture('04_CATALOG')['entries'][0]; self.page.parent.mkdir(); self.page.write_text(cli.stub(e)); self.assertEqual(self.stubs()[0]['action'],'create_stub')
+        e=fixture('04_CATALOG')['entries'][0]; self.page.parent.mkdir(); self.page.write_bytes(cli.stub(e).encode('utf-8')); self.assertEqual(self.stubs()[0]['action'],'create_stub')
     def test_recover_interrupted_import(self):
-        self.stubs(); e=cli.load(self.cp,'04_CATALOG')['entries'][0]; r=self.manifest['results'][0]; self.page.write_text(cli.render_page(e,self.blocks[e['id']],r,{'S1':self.manifest['sources'][0]})); self.assertEqual(self.import_pages()[0]['action'],'import')
+        self.stubs(); e=cli.load(self.cp,'04_CATALOG')['entries'][0]; r=self.manifest['results'][0]; self.page.write_bytes(cli.render_page(e,self.blocks[e['id']],r,{'S1':self.manifest['sources'][0]}).encode('utf-8')); self.assertEqual(self.import_pages()[0]['action'],'import')
     def test_draft_flag_and_duplicate_yaml(self):
         self.stubs(); text=self.page.read_text(); self.page.write_text(text.replace('draft: true','draft: false')); self.assertEqual(self.run_cli('validate','--pages').returncode,2); self.page.write_text(text.replace('draft: true','draft: false\ndraft: true')); self.assertEqual(self.run_cli('validate','--pages').returncode,2)
 

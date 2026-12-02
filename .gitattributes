@@ -8,3 +8,5 @@
 *.ts text eol=lf
 *.tsx text eol=lf
 *.scss text eol=lf
+*.py text eol=lf
+*.txt text eol=lf
