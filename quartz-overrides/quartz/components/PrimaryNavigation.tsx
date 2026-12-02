@@ -1,4 +1,4 @@
-import { FullSlug, resolveRelative } from "../util/path"
+import { FullSlug, FilePath, resolveRelative, slugifyFilePath } from "../util/path"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import style from "./styles/primaryNavigation.scss"
 import siteConfig from "../../site.config.json"
@@ -25,7 +25,7 @@ const PrimaryNavigation: QuartzComponent = ({ fileData }: QuartzComponentProps) 
       </button>
       <ul id="primary-navigation-items">
         {navigationItems.map(({ label, slug }) => {
-          const target = slug as FullSlug
+          const target = slugifyFilePath(slug as FilePath, true)
           return (
             <li>
               <a

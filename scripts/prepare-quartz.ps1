@@ -12,6 +12,9 @@ $PinFile = Join-Path $Root 'QUARTZ_VERSION'
 if (-not (Test-Path $PinFile)) { throw 'Missing QUARTZ_VERSION file' }
 $PinnedQuartzVersion = (Get-Content $PinFile -Raw).Trim()
 $QuartzVersion = if ($env:QUARTZ_VERSION) { $env:QUARTZ_VERSION } else { $PinnedQuartzVersion }
+if ($QuartzVersion -notmatch '^v5\.[0-9]+\.[0-9]+$') {
+    throw "Expected an exact Quartz 5 release tag; got $QuartzVersion"
+}
 $VersionFile = Join-Path $Runtime '.template-quartz-version'
 
 $NeedsClone = -not (Test-Path (Join-Path $Runtime '.git'))
@@ -51,5 +54,11 @@ if (-not (Test-Path (Join-Path $Runtime 'node_modules'))) {
         if ($LASTEXITCODE -ne 0) { throw 'npm ci failed' }
     } finally { Pop-Location }
 }
+
+Push-Location $Runtime
+try {
+    node quartz/bootstrap-cli.mjs plugin install
+    if ($LASTEXITCODE -ne 0) { throw 'Quartz plugin install failed' }
+} finally { Pop-Location }
 
 Write-Host "Quartz runtime ready: $Runtime ($QuartzVersion)"
