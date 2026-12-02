@@ -119,6 +119,7 @@ def walk_files(root, base, *, allow_case_variants=False):
     if not base.exists():
         return
     require(base.is_dir(), f'expected directory: {base}')
+    root = root.resolve(strict=True)
     for folder, dirs, files in os.walk(base, followlinks=False, onerror=stop_on_error):
         for name in sorted(dirs + files):
             path = Path(folder) / name

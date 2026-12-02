@@ -2,7 +2,7 @@
 
 - Quartz `v5.4.2` מקובע ב־`QUARTZ_VERSION`.
 - Node.js `24.23.0` מקובע ב־`.node-version` ומשמש גם ב־GitHub Actions.
-- דרישות מקומיות כוללות Git, ענף Node.js 24 LTS ו־npm 10.9.2 ומעלה. מומלץ להשתמש ב־npm שמגיע עם גרסת Node המקובעת. לבדיקות ה־workflow השתמשו ב־Python 3.12 עם `workflow/requirements-workflow.txt`.
+- דרישות מקומיות כוללות Git, ענף Node.js 24 LTS ו־npm 10.9.2 ומעלה. מומלץ להשתמש ב־npm שמגיע עם גרסת Node המקובעת. להכנת התוכן ולבדיקות ה־workflow השתמשו ב־Python 3.12 עם `workflow/requirements-workflow.txt`.
 
 ## הפעלה
 
@@ -20,7 +20,7 @@ PowerShell:
 .\scripts\serve-site.ps1
 ```
 
-סקריפט ההכנה מוריד את תג Quartz המדויק ל־`.quartz-runtime/`, מחיל את `quartz-overrides/`, ומעתיק אליו את תיקיות התוכן שמוגדרות ב־`scripts/content-paths.txt`. דף הבית מבוסס כברירת מחדל על `00-Index/Home.md`. ההכנה מאמתת את `site.config.json` ומחילה את הזהות ואת הגדרות הדף על עותק ה־runtime. ההכנה מריצה `npm ci` עם ה־lockfile של התג בריצה הראשונה ואת `node quartz/bootstrap-cli.mjs plugin install` לפני הבנייה. הפלאגינים שבשימוש מגיעים עם Quartz ונעולים ב־lockfile של התג. פלט הבנייה נמצא ב־`.quartz-runtime/public/`.
+סקריפט ההכנה מוריד את תג Quartz המדויק ל־`.quartz-runtime/`, מחיל את `quartz-overrides/`, ומעתיק אליו את תיקיות התוכן שמוגדרות ב־`scripts/content-paths.txt`. ההעתקה מדלגת על טיוטות, קבצים שמסומנים כפרטיים ונתיבים פרטיים. דף הבית מבוסס כברירת מחדל על `00-Index/Home.md`. סקריפט ההכנה מאמת את `site.config.json` ובונה את דף הבית רק ממקור שעבר את סינון הפרסום. ההכנה מריצה `npm ci` עם ה־lockfile של התג בריצה הראשונה ואת `node quartz/bootstrap-cli.mjs plugin install` לפני הבנייה. הפלאגינים שבשימוש מגיעים עם Quartz ונעולים ב־lockfile של התג. פלט הבנייה נמצא ב־`.quartz-runtime/public/`.
 
 `site.config.json` מגדיר את [זהות האתר](SITE_CONFIGURATION.md), כולל מיתוג, ניווט וכתובת ברירת מחדל. `QUARTZ_BASE_URL` מאפשר לדרוס את כתובת הפרסום לצורך CI או בדיקה, בפורמט `owner.github.io/repo`. כדי לבדוק שרת מקומי תחת נתיב משנה, למשל:
 

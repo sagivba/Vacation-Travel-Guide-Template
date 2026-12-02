@@ -35,18 +35,8 @@ if ($NeedsClone) {
 
 Copy-Item (Join-Path $Root 'quartz-overrides\*') $Runtime -Recurse -Force
 
-$Content = Join-Path $Runtime 'content'
-if (Test-Path $Content) { Remove-Item $Content -Recurse -Force }
-New-Item -ItemType Directory -Path $Content | Out-Null
-
-Get-Content (Join-Path $Root 'scripts\content-paths.txt') | ForEach-Object {
-    $Rel = $_.Trim()
-    if ($Rel) {
-        $Source = Join-Path $Root $Rel
-        if (-not (Test-Path $Source)) { throw "Missing content path: $Rel" }
-        Copy-Item $Source (Join-Path $Content $Rel) -Recurse -Force
-    }
-}
+python (Join-Path $Root 'scripts\stage-quartz-content.py')
+if ($LASTEXITCODE -ne 0) { throw 'Quartz content staging failed' }
 
 if (-not (Test-Path (Join-Path $Runtime 'node_modules'))) {
     Push-Location $Runtime

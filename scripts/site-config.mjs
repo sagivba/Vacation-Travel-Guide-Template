@@ -60,8 +60,8 @@ function checkLinks(links, path) {
   if (new Set(targets).size !== targets.length) invalid(path, "duplicate navigation targets")
 }
 
-function regularFile(path, property) {
-  const file = resolve(root, path)
+function regularFile(path, property, directory = root) {
+  const file = resolve(directory, path)
   if (!statSync(file, { throwIfNoEntry: false })?.isFile() || realpathSync(file) !== file) {
     invalid(property, `expected a regular file at ${path}`)
   }
@@ -119,7 +119,15 @@ function prepareRuntime(runtime, config) {
   for (const mode of ["lightMode", "darkMode"]) {
     Object.assign(theme.colors[mode], config.theme.colors?.[mode])
   }
-  const homeSource = join(root, config.home.markdownPath)
+  // Read the homepage and branding from staged content, after the publication filter.
+  const content = join(runtime, "content")
+  const homeSource = regularFile(config.home.markdownPath, "site.config.json.home.markdownPath (publishable content)", content)
+  if (config.branding.logo) {
+    regularFile(config.branding.logo.path, "site.config.json.branding.logo.path (publishable content)", content)
+  }
+  const faviconSource = config.branding.favicon
+    ? regularFile(config.branding.favicon, "site.config.json.branding.favicon (publishable content)", content)
+    : undefined
   const homeText = readFileSync(homeSource, "utf8").replace(/^\uFEFF/, "")
   const yaml = /^---[ \t]*\r?\n([\s\S]*?)^---[ \t]*(?:\r?\n|$)/m.exec(homeText)
   if (yaml?.index === 0) {
@@ -142,8 +150,8 @@ function prepareRuntime(runtime, config) {
   // Quartz's Head and Favicon plugin both use this PNG. Restore upstream bytes
   // when switching back to the default in an existing runtime.
   const icon = "quartz/static/icon.png"
-  const iconBytes = config.branding.favicon
-    ? readFileSync(join(root, config.branding.favicon))
+  const iconBytes = faviconSource
+    ? readFileSync(faviconSource)
     : execFileSync("git", ["show", `HEAD:${icon}`], { cwd: runtime })
   writeFileSync(join(runtime, icon), iconBytes)
 }
