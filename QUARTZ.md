@@ -1,18 +1,10 @@
-# Quartz build model
+# בנייה מקומית ו־GitHub Pages
 
-הטמפלייט משתמש ב־Quartz `v4.5.0` כ־runtime pinned ולא שומר עותק מלא של Quartz בתוך ה־repository.
+- Quartz `v5.4.2` מקובע ב־`QUARTZ_VERSION`.
+- Node.js `24.23.0` מקובע ב־`.node-version` ומשמש גם ב־GitHub Actions.
+- דרישות מקומיות כוללות Git, ענף Node.js 24 LTS ו־npm 10.9.2 ומעלה. מומלץ להשתמש ב־npm שמגיע עם גרסת Node המקובעת. לבדיקות ה־workflow השתמשו ב־Python 3.12 עם `workflow/requirements-workflow.txt`.
 
-בזמן build:
-
-1. `scripts/prepare-quartz.*` מוריד את `jackyzha0/quartz` בגרסה `v4.5.0` אל `.quartz-runtime/`.
-2. קבצי `quartz-overrides/` מועתקים מעל ה־runtime.
-3. ה־Vault שבשורש מועתק זמנית ל־`.quartz-runtime/content/`.
-4. `00-Index/Home.md` משמש גם כ־`content/index.md`.
-5. Quartz בונה את האתר אל `.quartz-runtime/public/`.
-
-`.quartz-runtime/` נמצא ב־`.gitignore`; הוא אינו מקור אמת ואפשר למחוק אותו בכל עת.
-
-## Build מקומי
+## הפעלה
 
 Linux / WSL / macOS:
 
@@ -28,7 +20,19 @@ PowerShell:
 .\scripts\serve-site.ps1
 ```
 
-דרישות: Git, Node.js 24+, npm 9.3.1+.
+סקריפט ההכנה מוריד את תג Quartz המדויק ל־`.quartz-runtime/`, מחיל את `quartz-overrides/`, ומעתיק אליו את תיקיות התוכן שמוגדרות ב־`scripts/content-paths.txt`. דף הבית מבוסס על `00-Index/Home.md`. ההכנה מריצה `npm ci` עם ה־lockfile של התג בריצה הראשונה ואת `node quartz/bootstrap-cli.mjs plugin install` לפני הבנייה. הפלאגינים שבשימוש מגיעים עם Quartz ונעולים ב־lockfile של התג. פלט הבנייה נמצא ב־`.quartz-runtime/public/`.
 
+`site.config.json` מגדיר שם, ניווט וכתובת ברירת מחדל. `QUARTZ_BASE_URL` מאפשר לדרוס את כתובת הפרסום לצורך CI או בדיקה, בפורמט `owner.github.io/repo`. כדי לבדוק שרת מקומי תחת נתיב משנה, למשל:
 
-Permanent version pin: `QUARTZ_VERSION`. `QUARTZ_VERSION` in the environment can override it for one validation run.
+```bash
+QUARTZ_BASE_URL=localhost:8080/travel bash scripts/serve-site.sh --baseDir travel
+```
+
+## תצורת Quartz 5
+
+- הגדרות, פלאגינים ופריסה נמצאים ב־`quartz-overrides/quartz.config.yaml`. `quartz-overrides/quartz.ts` מחבר את הגדרות האתר, הניווט, תג הביקור, המפה, סינון הסייר ומניעת כותרת כפולה.
+- שמות ונתיבי קובצי ה־Vault נשארים כפי שהם. Quartz 5 מפיק כתובות קנוניות באותיות קטנות ומוסיף הפניות מכתובות ישנות ב־filesystem רגיש לאותיות, כמו ב־Linux ב־GitHub Actions. במערכות קבצים שאינן רגישות לאותיות Quartz מדלג על הפניות המקרה.
+- שינוי pin מחייב Build נקי ובדיקות הקבלה. אפשר לנסות תג Quartz 5 מדויק דרך `QUARTZ_VERSION` במשתני הסביבה. כדי לחזור ל־Quartz 4, השתמשו ב־checkout של commit מלפני השדרוג כדי לקבל גם את ה־overrides והסקריפטים המתאימים לגרסה.
+- Graph ב־Quartz 5 טוען D3 ו־PixiJS מ־jsDelivr עם בדיקת SRI. יש לבדוק את טעינת הגרף גם בסביבות עם גישה מוגבלת ל־CDN.
+
+[מדריך המיגרציה הרשמי ל־Quartz 5](https://github.com/jackyzha0/quartz/blob/v5.4.2/docs/getting-started/migrating.md)

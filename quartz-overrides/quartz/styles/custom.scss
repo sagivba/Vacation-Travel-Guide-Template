@@ -1,4 +1,6 @@
-@use "./base.scss";
+.page #quartz-body {
+  direction: ltr;
+}
 
 .page #quartz-body .center {
   direction: rtl;
