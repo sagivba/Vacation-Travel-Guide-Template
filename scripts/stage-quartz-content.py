@@ -29,10 +29,6 @@ def stage_content():
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, target)
 
-    home = content / '00-Index/Home.md'
-    require(home.is_file(), 'The home page must exist and be publishable.')
-    shutil.copyfile(home, content / 'index.md')
-
 
 if __name__ == '__main__':
     stage_content()

@@ -17,6 +17,7 @@ if [[ ! "$QUARTZ_VERSION" =~ ^v5\.[0-9]+\.[0-9]+$ ]]; then
   echo "Expected an exact Quartz 5 release tag; got $QUARTZ_VERSION" >&2
   exit 1
 fi
+node "$ROOT/scripts/site-config.mjs"
 VERSION_FILE="$RUNTIME/.template-quartz-version"
 
 needs_clone=0
@@ -33,13 +34,13 @@ if [[ "$needs_clone" == "1" ]]; then
 fi
 
 cp -R "$ROOT/quartz-overrides/." "$RUNTIME/"
-cp "$ROOT/site.config.json" "$RUNTIME/site.config.json"
 
 python3 "$ROOT/scripts/stage-quartz-content.py"
 
 if [[ ! -d "$RUNTIME/node_modules" ]]; then
   (cd "$RUNTIME" && npm ci)
 fi
+node "$ROOT/scripts/site-config.mjs" "$RUNTIME"
 (cd "$RUNTIME" && node quartz/bootstrap-cli.mjs plugin install)
 
 echo "Quartz runtime ready: $RUNTIME ($QUARTZ_VERSION)"

@@ -37,9 +37,9 @@
 
 ## 2. התאמה ראשונית
 
-ערכו את `site.config.json`:
+ערכו את `site.config.json`. [מדריך זהות האתר](SITE_CONFIGURATION.md) מכסה לוגו, favicon, צבעים, טיפוגרפיה, ניווט, דף הבית ורכיבים אופציונליים. בדקו את הקובץ עם `node scripts/site-config.mjs`.
 
-- `siteTitle` - שם האתר.
+- `siteTitle` — שם האתר.
 - `baseUrl` - fallback לבנייה מקומית/ידנית. ב־GitHub Actions הערך נגזר אוטומטית משם המשתמש וה־repository.
 - `navigation` - תוויות ויעדי הניווט.
 - `hiddenTopLevel` - תיקיות שלא יוצגו ב־Explorer.
@@ -164,7 +164,7 @@ Quartz 5 מפרסם כתובות באותיות קטנות. ב־GitHub Pages ה�
 
 ## 12. איפה משנים את התנהגות האתר
 
-- `site.config.json` - שם וניווט.
+- `site.config.json` — הגדרות זהות האתר לפי [הסכמה](site.config.schema.json).
 - `quartz-overrides/quartz.config.yaml` — פלאגינים, ערכת עיצוב, שפה ופריסת ברירת מחדל.
 - `quartz-overrides/quartz.ts` — חיבור הגדרות האתר והרכיבים המותאמים.
 - `quartz-overrides/quartz/components/` - רכיבי travel custom.
