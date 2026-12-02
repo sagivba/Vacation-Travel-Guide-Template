@@ -28,7 +28,7 @@ PowerShell:
 .\scripts\serve-site.ps1
 ```
 
-דרישות: Git, Node.js 24+, npm 9.3.1+.
+דרישות: Git, Node.js 24 LTS (גרסת CI ובדיקות ב־`.node-version`), npm 9.3.1+.
 
 
 Permanent version pin: `QUARTZ_VERSION`. `QUARTZ_VERSION` in the environment can override it for one validation run.

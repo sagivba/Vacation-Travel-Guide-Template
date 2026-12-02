@@ -65,7 +65,7 @@
 דרישות:
 
 - Git
-- Node.js 24+
+- Node.js 24 LTS (גרסת CI ובדיקות ב־`.node-version`)
 - npm 9.3.1+
 
 Linux / WSL / macOS:

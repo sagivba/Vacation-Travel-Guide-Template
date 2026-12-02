@@ -3,6 +3,12 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RUNTIME="$ROOT/.quartz-runtime"
+NODE_VERSION="$(node --version 2>/dev/null || true)"
+if [[ "$NODE_VERSION" != v24.* ]]; then
+  printf 'Node.js 24 LTS is required (tested with %s, found %s).\n' \
+    "$(cat "$ROOT/.node-version")" "${NODE_VERSION:-none}" >&2
+  exit 1
+fi
 PIN_FILE="$ROOT/QUARTZ_VERSION"
 [[ -f "$PIN_FILE" ]] || { echo "Missing QUARTZ_VERSION file" >&2; exit 1; }
 PINNED_QUARTZ_VERSION="$(tr -d '\r\n' < "$PIN_FILE")"
