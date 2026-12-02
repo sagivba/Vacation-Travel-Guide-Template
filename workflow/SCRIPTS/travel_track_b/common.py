@@ -48,13 +48,13 @@ def load(path, schema):
     require(not errors,'\n'.join(f'{path}:{e.json_path}: {e.message}' for e in errors))
     return obj
 
-def safe_path(root, relative):
+def safe_path(root, relative, *, allow_case_variants=False):
     p = PurePosixPath(relative)
     require(not p.is_absolute() and '\\' not in relative and ':' not in relative and all(x not in ('','.','..') for x in relative.split('/')),f'unsafe path: {relative}')
     current = root.resolve(strict=True)
     for part in p.parts:
         require(not current.exists() or current.is_dir(),f'parent is not a directory: {current}')
-        if current.is_dir():
+        if current.is_dir() and not allow_case_variants:
             matches = [x.name for x in current.iterdir() if x.name.casefold()==part.casefold()]
             require(not matches or matches==[part],f'case collision: {relative}')
         current = current/part
@@ -111,8 +111,8 @@ def is_private(path, meta=None):
             or meta.get('visibility') == 'private')
 
 
-def walk_files(root, base):
-    """Walk a trusted subtree and reject symlinks and case collisions before reading."""
+def walk_files(root, base, *, allow_case_variants=False):
+    """Walk a trusted subtree; case variants are only needed for generated redirects."""
     def stop_on_error(error):
         raise error
 
@@ -123,7 +123,7 @@ def walk_files(root, base):
         for name in sorted(dirs + files):
             path = Path(folder) / name
             relative = path.relative_to(root).as_posix()
-            safe_path(root, relative)
+            safe_path(root, relative, allow_case_variants=allow_case_variants)
             if name in files:
                 require(path.is_file(), f'not a regular file: {relative}')
                 yield relative, path

@@ -6,6 +6,7 @@ configuration:
   enablePopovers: true
   analytics: null
   locale: he-IL
+  fonts: false
   ignorePatterns: [private, Templates, .obsidian]
   defaultDateType: created
   theme:

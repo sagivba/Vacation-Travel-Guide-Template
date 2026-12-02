@@ -17,6 +17,9 @@ class Page(HTMLParser):
         self.targets = []
         self.anchors = set()
         self.has_html = False
+        self.canonical = None
+        self.refresh = None
+        self.noindex = False
         self.feed(text)
         self.close()
 
@@ -24,11 +27,20 @@ class Page(HTMLParser):
         attrs = dict(attrs)
         if tag == 'html':
             self.has_html = True
+        if tag == 'link' and attrs.get('rel') == 'canonical':
+            self.canonical = attrs.get('href')
+        if tag == 'meta' and attrs.get('name') == 'robots':
+            self.noindex = 'noindex' in (attrs.get('content') or '').lower().split(',')
+        if tag == 'meta' and attrs.get('http-equiv', '').lower() == 'refresh':
+            self.refresh = attrs.get('content') or ''
         for field in ('id', 'name') if tag == 'a' else ('id',):
             if attrs.get(field):
                 self.anchors.add(attrs[field])
+        # Quartz 5's Obsidian image wrapper keeps the authoring path on a span.
+        # The browser loads the rewritten URL on the nested img element.
+        image_wrapper = tag == 'span' and 'image-embed' in (attrs.get('class') or '').split()
         for key in ('href', 'src', 'poster'):
-            if attrs.get(key):
+            if attrs.get(key) and not (key == 'src' and image_wrapper):
                 self.targets.append(attrs[key])
         if attrs.get('srcset') and not attrs['srcset'].startswith('data:'):
             self.targets.extend(value.split()[0] for value in attrs['srcset'].split(',') if value.strip())
@@ -54,7 +66,7 @@ def audit_build(root, output, catalog, public_roots, draft_canaries, private_can
     require(draft_canaries and private_canaries and
             all(canary.strip() for canary in [*draft_canaries, *private_canaries]),
             'provide nonempty draft and private canaries')
-    files = dict(walk_files(out, out))
+    files = dict(walk_files(out, out, allow_case_variants=True))
     issues = []
     seen = {}
     pages = {}
@@ -180,6 +192,30 @@ def audit_build(root, output, catalog, public_roots, draft_canaries, private_can
         elif url.fragment and actual in pages and unquote(url.fragment) not in pages[actual].anchors:
             issue(origin, 'missing_html_fragment', value)
 
+    # Quartz 5 can emit a legacy URL beside its lowercase destination.
+    # An arbitrary case collision cannot stand in for a valid redirect or a published page.
+    output_spellings = {}
+    for name in sorted(files):
+        output_spellings.setdefault(name.casefold(), []).append(name)
+    for spellings in output_spellings.values():
+        if len(spellings) == 1:
+            continue
+        canonical = next((name for name in spellings if name == name.lower()), None)
+        canonical_page = pages.get(canonical)
+        for name in spellings:
+            if name == canonical:
+                continue
+            page = pages.get(name)
+            redirect = (page and page.canonical and page.noindex and
+                        page.refresh == f'0; url={page.canonical}')
+            if redirect and canonical_page and canonical_page.refresh is None:
+                url = urlsplit(page.canonical)
+                relative = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(url.path)))
+                if not (url.scheme or url.netloc or url.query or url.fragment) and canonical in (
+                        relative, relative + '.html', posixpath.join(relative, 'index.html')):
+                    continue
+            require(False, f'case collision: {name}')
+
     for name, page in sorted(pages.items()):
         for target in page.targets:
             check_target(name, target)
@@ -209,7 +245,7 @@ def audit_build(root, output, catalog, public_roots, draft_canaries, private_can
         if prefix and not (path == prefix or path.startswith(prefix + '/')):
             continue
         sitemap_keys.add(public_key(path[len(prefix):].lstrip('/')))
-    html_keys = {public_key(path) for path in pages}
+    html_keys = {public_key(path) for path, page in pages.items() if page.refresh is None}
     for key, row in published.items():
         for keys, artifact, kind in (
                 (html_keys, row['path'], 'published_html_missing'),

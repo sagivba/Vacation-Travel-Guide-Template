@@ -25,7 +25,7 @@
 - כל תמונות הטיול וה־assets הכבדים.
 - Google Analytics ID של הפרויקט המקורי.
 - `tmp/`, דוחות ביקורת, inventories וקבצי עבודה היסטוריים.
-- עותק מלא של Quartz. במקום זאת נעשה bootstrap לגרסה הרשמית וה־pinned `v4.5.0` בזמן build.
+- עותק מלא של Quartz. במקום זאת נעשה bootstrap לגרסה הרשמית וה־pinned `v5.4.2` בזמן build.
 - symlinks קבועים ב־repository. בזמן build נוצר עותק זמני ב־`.quartz-runtime/content`, מה שעובד היטב גם ב־Windows.
 
 ## 1. יצירת repository חדש
@@ -66,7 +66,7 @@
 
 - Git
 - Node.js 24 LTS (גרסת CI ובדיקות ב־`.node-version`)
-- npm 9.3.1+
+- npm 10.9.2+ (מומלץ ה־npm המצורף לגרסת Node שב־`.node-version`)
 
 Linux / WSL / macOS:
 
@@ -92,7 +92,7 @@ bash scripts/serve-site.sh
 .\scripts\serve-site.ps1
 ```
 
-ההרצה הראשונה מורידה את Quartz `v4.5.0` אל `.quartz-runtime/` ומתקינה dependencies. התיקייה ignored ואינה אמורה להיכנס ל־Git.
+ההרצה הראשונה מורידה את Quartz `v5.4.2` אל `.quartz-runtime/` ומריצה `npm ci` והתקנת פלאגינים דרך ה־CLI המקומי. התיקייה ignored ואינה אמורה להיכנס ל־Git.
 
 ## 5. פרסום ב־GitHub Pages
 
@@ -156,15 +156,15 @@ Quartz מציג badge אוטומטי כאשר הערך קיים.
 
 ## 11. עדכון Quartz בעתיד
 
-Permanent version pin: `QUARTZ_VERSION`. Change that single file first, then run a full build and RTL/custom-component validation.
+הטמפלט מקבע Quartz `v5.4.2` ב־`QUARTZ_VERSION` ואת Node.js `24.23.0` ב־`.node-version`. לפני שינוי pin מריצים Build נקי ובודקים RTL, מובייל, חיפוש, WikiLinks, מפות, תמונות וסינון טיוטות ותוכן פרטי.
 
-ברירת המחדל היא `v4.5.0`, כדי לשמור תאימות לפרויקט שממנו נגזר הטמפלייט. לשדרוג זמני אפשר להגדיר `QUARTZ_VERSION`, אבל אל תשנו pin קבוע ללא build מלא ובדיקת RTL, WikiLinks, navigation ו־custom components.
+Quartz 5 מפרסם כתובות באותיות קטנות. ב־GitHub Pages הפלאגין Alias Redirects משמר את כתובות הדפים הישנות שנבדלו באותיות גדולות. קישורי WikiLink שמפנים לקובצי ה־Vault ממשיכים להשתמש בשמות הקבצים הקיימים. לפרטים על ההכנה, הפלאגינים והבדיקות ראה [QUARTZ.md](QUARTZ.md).
 
 ## 12. איפה משנים את התנהגות האתר
 
 - `site.config.json` - שם וניווט.
-- `quartz-overrides/quartz.config.ts` - plugins, theme, locale.
-- `quartz-overrides/quartz.layout.ts` - layout.
+- `quartz-overrides/quartz.config.yaml` — פלאגינים, ערכת עיצוב, שפה ופריסת ברירת מחדל.
+- `quartz-overrides/quartz.ts` — חיבור הגדרות האתר והרכיבים המותאמים.
 - `quartz-overrides/quartz/components/` - רכיבי travel custom.
 - `quartz-overrides/quartz/styles/custom.scss` - CSS גלובלי.
 - `.github/workflows/deploy-quartz.yml` - CI/CD.

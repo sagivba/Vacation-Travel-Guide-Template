@@ -20,7 +20,7 @@
 - ניווט קשיח ליעד הוחלף ב־`site.config.json` כללי.
 - `pageTitle` ו־`baseUrl` הוצאו ממידע אישי/פרויקטלי; GitHub Actions מחשב base URL אוטומטית.
 - רכיב המסלול נשמר, אך ה־interactive Leaflet canvas הוסר כדי למנוע dependency נוסף; נשמרו סדר התחנות וקישורי Google Maps.
-- Quartz אינו vendored בתוך הטמפלייט. `scripts/prepare-quartz.*` מוריד את `v4.5.0` הרשמי וה־pinned ומחיל `quartz-overrides/`.
+- Quartz אינו vendored בתוך הטמפלייט. `scripts/prepare-quartz.*` מוריד את `v5.4.2` הרשמי וה־pinned ומחיל `quartz-overrides/`. גם ה־CI משתמש בגרסת Node.js מתוך `.node-version`.
 - `content/` symlinks קבועים הוחלפו ב־runtime copy זמני כדי שה־ZIP והעבודה ב־Windows יהיו portable.
 
 ## הוצא
