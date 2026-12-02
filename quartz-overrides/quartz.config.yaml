@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
+# Theme defaults and plugin placement. Preparation applies site.config.json overrides to the runtime copy.
 configuration:
   pageTitle: Travel Guide
   pageTitleSuffix: ""

@@ -20,9 +20,9 @@ PowerShell:
 .\scripts\serve-site.ps1
 ```
 
-סקריפט ההכנה מוריד את תג Quartz המדויק ל־`.quartz-runtime/`, מחיל את `quartz-overrides/`, ומעתיק אליו את תיקיות התוכן שמוגדרות ב־`scripts/content-paths.txt`. דף הבית מבוסס על `00-Index/Home.md`. ההכנה מריצה `npm ci` עם ה־lockfile של התג בריצה הראשונה ואת `node quartz/bootstrap-cli.mjs plugin install` לפני הבנייה. הפלאגינים שבשימוש מגיעים עם Quartz ונעולים ב־lockfile של התג. פלט הבנייה נמצא ב־`.quartz-runtime/public/`.
+סקריפט ההכנה מוריד את תג Quartz המדויק ל־`.quartz-runtime/`, מחיל את `quartz-overrides/`, ומעתיק אליו את תיקיות התוכן שמוגדרות ב־`scripts/content-paths.txt`. דף הבית מבוסס כברירת מחדל על `00-Index/Home.md`. ההכנה מאמתת את `site.config.json` ומחילה את הזהות ואת הגדרות הדף על עותק ה־runtime. ההכנה מריצה `npm ci` עם ה־lockfile של התג בריצה הראשונה ואת `node quartz/bootstrap-cli.mjs plugin install` לפני הבנייה. הפלאגינים שבשימוש מגיעים עם Quartz ונעולים ב־lockfile של התג. פלט הבנייה נמצא ב־`.quartz-runtime/public/`.
 
-`site.config.json` מגדיר שם, ניווט וכתובת ברירת מחדל. `QUARTZ_BASE_URL` מאפשר לדרוס את כתובת הפרסום לצורך CI או בדיקה, בפורמט `owner.github.io/repo`. כדי לבדוק שרת מקומי תחת נתיב משנה, למשל:
+`site.config.json` מגדיר את [זהות האתר](SITE_CONFIGURATION.md), כולל מיתוג, ניווט וכתובת ברירת מחדל. `QUARTZ_BASE_URL` מאפשר לדרוס את כתובת הפרסום לצורך CI או בדיקה, בפורמט `owner.github.io/repo`. כדי לבדוק שרת מקומי תחת נתיב משנה, למשל:
 
 ```bash
 QUARTZ_BASE_URL=localhost:8080/travel bash scripts/serve-site.sh --baseDir travel

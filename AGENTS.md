@@ -46,6 +46,7 @@ Follow `90-Reference/Image-and-License-Policy.md`. Do not publish an image unles
 
 - Use Node.js 24 LTS from `.node-version` and Quartz v5.4.2 from `QUARTZ_VERSION`. The build scripts install the locked upstream packages and run the Quartz plugin installer.
 - Configure Quartz in `quartz-overrides/quartz.config.yaml` and wire custom components in `quartz-overrides/quartz.ts`. Keep the Obsidian source paths and check both canonical lowercase URLs and legacy case redirects on case-sensitive output.
+- Put site-specific branding, theme, navigation, home sections and component switches in `site.config.json`. Validate it with `node scripts/site-config.mjs` and follow `SITE_CONFIGURATION.md`.
 - Do not commit `.quartz-runtime/` or generated `public/` output.
 - Keep Quartz pinned unless an explicit upgrade task validates a newer version.
 - Do not move the vault into the runtime. Build scripts create a temporary content copy.

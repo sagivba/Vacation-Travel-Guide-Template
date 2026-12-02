@@ -15,6 +15,9 @@ $QuartzVersion = if ($env:QUARTZ_VERSION) { $env:QUARTZ_VERSION } else { $Pinned
 if ($QuartzVersion -notmatch '^v5\.[0-9]+\.[0-9]+$') {
     throw "Expected an exact Quartz 5 release tag; got $QuartzVersion"
 }
+$SiteConfigScript = Join-Path $Root 'scripts/site-config.mjs'
+node $SiteConfigScript
+if ($LASTEXITCODE -ne 0) { throw 'Site configuration validation failed' }
 $VersionFile = Join-Path $Runtime '.template-quartz-version'
 
 $NeedsClone = -not (Test-Path (Join-Path $Runtime '.git'))
@@ -31,7 +34,6 @@ if ($NeedsClone) {
 }
 
 Copy-Item (Join-Path $Root 'quartz-overrides\*') $Runtime -Recurse -Force
-Copy-Item (Join-Path $Root 'site.config.json') (Join-Path $Runtime 'site.config.json') -Force
 
 $Content = Join-Path $Runtime 'content'
 if (Test-Path $Content) { Remove-Item $Content -Recurse -Force }
@@ -45,7 +47,6 @@ Get-Content (Join-Path $Root 'scripts\content-paths.txt') | ForEach-Object {
         Copy-Item $Source (Join-Path $Content $Rel) -Recurse -Force
     }
 }
-Copy-Item (Join-Path $Root '00-Index\Home.md') (Join-Path $Content 'index.md') -Force
 
 if (-not (Test-Path (Join-Path $Runtime 'node_modules'))) {
     Push-Location $Runtime
@@ -54,6 +55,9 @@ if (-not (Test-Path (Join-Path $Runtime 'node_modules'))) {
         if ($LASTEXITCODE -ne 0) { throw 'npm ci failed' }
     } finally { Pop-Location }
 }
+
+node $SiteConfigScript $Runtime
+if ($LASTEXITCODE -ne 0) { throw 'Site configuration preparation failed' }
 
 Push-Location $Runtime
 try {

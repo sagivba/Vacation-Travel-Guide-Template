@@ -1,12 +1,11 @@
 import { FullSlug, FilePath, resolveRelative, slugifyFilePath } from "../util/path"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import style from "./styles/primaryNavigation.scss"
-import siteConfig from "../../site.config.json"
+import { siteIdentity } from "../util/siteIdentity"
 // @ts-expect-error Quartz's .inline loader imports this client script as a string at build time.
 import script from "./scripts/primaryNavigation.inline"
 
-type NavigationItem = { label: string; slug: string }
-const navigationItems = siteConfig.navigation as NavigationItem[]
+const navigationItems = siteIdentity.navigation
 
 const PrimaryNavigation: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
   const current = fileData.slug ?? ("index" as FullSlug)
