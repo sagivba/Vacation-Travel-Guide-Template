@@ -38,6 +38,7 @@
   "theme": {},
   "home": {
     "sections": [
+      "statistics",
       "content"
     ]
   },
