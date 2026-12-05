@@ -1,9 +1,18 @@
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import style from "./styles/routeMap.scss"
 import { FilePath, resolveRelative, slugifyFilePath } from "../util/path"
+import type { RouteSegment } from "./scripts/routeMap"
+// @ts-expect-error Quartz loads inline client scripts as strings.
+import script from "./scripts/routeMap.inline"
 
-type MapStop = { page: string; label: string; lat: number; lon: number }
-type RouteMapData = { stops?: MapStop[]; verified?: string | boolean; source?: string }
+type MapStop = { page?: string; label: string; lat: number; lon: number }
+type RouteMapData = {
+  stops?: MapStop[]
+  segments?: RouteSegment[]
+  notice?: string
+  verified?: string | boolean
+  source?: string
+}
 
 const googleDirectionsUrl = (stops: MapStop[]) => {
   const params = new URLSearchParams({
@@ -20,7 +29,7 @@ const googleDirectionsUrl = (stops: MapStop[]) => {
 
 const RouteMap: QuartzComponent = ({ fileData, allFiles }: QuartzComponentProps) => {
   const map = fileData.frontmatter?.route_map as RouteMapData | undefined
-  const stops = map?.stops?.filter((stop) => stop.page && stop.label && Number.isFinite(stop.lat) && Number.isFinite(stop.lon))
+  const stops = map?.stops?.filter((stop) => stop.label && Number.isFinite(stop.lat) && Number.isFinite(stop.lon))
   if (!stops || stops.length < 2) return null
 
   const slugs = allFiles.flatMap(({ slug }) => (slug ? [slug] : []))
@@ -33,18 +42,30 @@ const RouteMap: QuartzComponent = ({ fileData, allFiles }: QuartzComponentProps)
   }
   const source = map?.source
   const verified = map?.verified
+  const measured = map?.segments ?? []
+  const notice = map?.notice
+  const hasAdvisory = measured.some(({ advisory }) => advisory)
 
   const segments: MapStop[][] = []
-  for (let start = 0; start < stops.length - 1; start += 4) {
-    segments.push(stops.slice(start, Math.min(start + 5, stops.length)))
+  if (verified !== false && !hasAdvisory && !notice && !fileData.frontmatter?.route_access_notice) {
+    for (let start = 0; start < stops.length - 1; start += 4) {
+      segments.push(stops.slice(start, start + 5))
+    }
   }
 
   return (
-    <section class="route-map" aria-labelledby="route-map-title">
+    <section class="route-map" data-route-map="" aria-labelledby="route-map-title">
       <h2 id="route-map-title">מסלול וניווט</h2>
+      {notice && <p class="route-map__notice">{notice}</p>}
+      {hasAdvisory && <p>הקו המקווקו מסמן מקטע שבדיקת המעבר בו טרם הושלמה.</p>}
+      {!measured.length && <p>המפה מציגה את מיקומי התחנות.</p>}
+      <div class="route-map__canvas" role="region" aria-label="מפה אינטראקטיבית של תחנות המסלול" hidden
+        data-stops={JSON.stringify(stops.map(({ lat, lon, label }) => ({ lat, lon, label })))}
+        data-segments={JSON.stringify(measured)} />
+      <p class="route-map__status" role="status" hidden />
       <ol class="route-map__legend">
         {stops.map((stop) => {
-          const href = pageHref(stop.page)
+          const href = stop.page ? pageHref(stop.page) : undefined
           return <li>{href ? <a href={href} class="internal">{stop.label}</a> : stop.label}</li>
         })}
       </ol>
@@ -68,4 +89,5 @@ const RouteMap: QuartzComponent = ({ fileData, allFiles }: QuartzComponentProps)
   )
 }
 RouteMap.css = style
+RouteMap.afterDOMLoaded = script
 export default (() => RouteMap) satisfies QuartzComponentConstructor
