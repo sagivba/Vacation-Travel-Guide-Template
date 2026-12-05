@@ -8,7 +8,7 @@
 - שכבות `00-Index`, יעד, טיולי יום, טבע, אנשים, מסלולים ו־Reference.
 - Templates לסוגי Note מרכזיים.
 - `visit_status` והצגת badge באתר.
-- Route metadata וקישורי Google Maps.
+- נתוני מסלול, מפת Leaflet עם OpenStreetMap וקישורי Google Maps.
 - RTL ועברית כברירת מחדל.
 - Quartz layout/theme conventions.
 - GitHub Pages workflow.
@@ -19,7 +19,7 @@
 
 - ניווט קשיח ליעד הוחלף ב־`site.config.json` כללי.
 - `pageTitle` ו־`baseUrl` הוצאו ממידע אישי/פרויקטלי; GitHub Actions מחשב base URL אוטומטית.
-- רכיב המסלול נשמר, אך ה־interactive Leaflet canvas הוסר כדי למנוע dependency נוסף; נשמרו סדר התחנות וקישורי Google Maps.
+- רכיב המסלול קורא את התחנות והמקטעים מ־`route_map`. Leaflet נטען בדפדפן רק כשמפת מסלול מוצגת.
 - Quartz אינו vendored בתוך הטמפלייט. `scripts/prepare-quartz.*` מוריד את `v5.4.2` הרשמי וה־pinned ומחיל `quartz-overrides/`. גם ה־CI משתמש בגרסת Node.js מתוך `.node-version`.
 - `content/` symlinks קבועים הוחלפו ב־runtime copy זמני כדי שה־ZIP והעבודה ב־Windows יהיו portable.
 

@@ -15,7 +15,7 @@
 - YAML front matter עם `visit_status`, `content_status`, verification ו־`recheck_before_visit`.
 - WikiLinks וקבצי Template קנוניים.
 - RTL/Hebrew-first publishing.
-- Visit Status badge, ניווט ראשי ורכיב Route שמייצר קישורי Google Maps.
+- תג מצב ביקור, ניווט ראשי ומפות מסלול עם Leaflet ו־OpenStreetMap.
 - GitHub Pages deployment.
 - מדיניות מקורות ותמונות.
 
@@ -135,7 +135,7 @@ assets/           תמונות, קבצים ורישוי (ראו 90-Reference/Ima
 
 Quartz מציג badge אוטומטי כאשר הערך קיים.
 
-## 8. Route + Google Maps
+## 8. מפות מסלול וניווט
 
 ב־`Templates/Route.md` קיים `route_map.stops`. לכל תחנה מלאו:
 
@@ -146,7 +146,9 @@ Quartz מציג badge אוטומטי כאשר הערך קיים.
   lon: 16.0000
 ```
 
-כאשר קיימות לפחות שתי תחנות תקינות, האתר מציג רשימת תחנות וקישור ל־Google Maps. מסלולים ארוכים מפוצלים אוטומטית למקטעים כדי לא לאבד תחנות ביניים במובייל.
+כאשר קיימות לפחות שתי תחנות תקינות, האתר מציג אותן במפת Leaflet עם רקע OpenStreetMap. הזינו תוואי מדוד ב־`route_map.segments`. כל מקטע מכיל מערך `points` בסדר `[lat, lon]`. רשימת התחנות מוצגת גם אם המפה אינה נטענת.
+
+מסלולים עם תחנות ביניים רבות מקבלים קישורי Google Maps לפי סדר התחנות, בחלוקה המתאימה לנייד. כאשר מופיעה אזהרת גישה, הוסיפו ידנית רק קישורי הליכה שנבדקו. ראו את [דרישות המפה בשלב 05C](workflow/05C_ROUTE_VERIFICATION.md).
 
 ## 9. מידע משתנה
 
