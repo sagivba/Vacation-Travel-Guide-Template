@@ -6,7 +6,10 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from uuid import uuid4
+
+from check_route_locations import check_route_locations
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = 'content-planning/04_CATALOG.json'
@@ -22,6 +25,33 @@ def run_cli(*args):
         cwd=ROOT,
         check=True,
     )
+
+
+def check_route_map_fixture(runtime, environment):
+    """Exercise the template renderer even when the destination has no routes."""
+    with TemporaryDirectory() as temp:
+        fixture = Path(temp)
+        content = fixture / 'content'
+        content.mkdir()
+        (content / 'route-location-check.md').write_text("""---
+title: Route location check
+type: route
+route_map:
+  verified: false
+  stops:
+    - {label: First test station, lat: 41.875, lon: 12.375}
+    - {label: Second test station, lat: 41.9375, lon: 12.5}
+---
+CI fixture for the route map renderer.
+""", encoding='utf-8')
+        output = fixture / 'public'
+        subprocess.run(
+            ['node', 'quartz/bootstrap-cli.mjs', 'build', '--concurrency', '1',
+             '--directory', str(content), '--output', str(output)],
+            cwd=runtime, env=environment, check=True,
+        )
+        if check_route_locations(output) != 2:
+            raise ValueError('Expected two stations in the rendered route map fixture')
 
 
 def check_build():
@@ -73,6 +103,8 @@ def check_build():
         subprocess.run([*command, '--concurrency', '1'], cwd=ROOT, env=environment, check=True)
         run_cli('check-build', '--output', OUTPUT, '--base-url', f'https://{base_url}/',
                 '--draft-canary', draft, '--private-canary', private)
+        check_route_locations(ROOT / OUTPUT)
+        check_route_map_fixture(runtime, environment)
 
 
 if __name__ == '__main__':
